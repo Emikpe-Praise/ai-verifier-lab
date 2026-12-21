@@ -1,0 +1,13 @@
+{
+  "description": "Hard-but-fair AI agent evaluation: simulated business, state-diff verifier, multi-turn drift.",
+  "name": "ai-verifier-lab",
+  "private": true,
+  "scripts": {
+    "qa": "node src/qa.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "trials": "node src/run-trials.mjs"
+  },
+  "type": "module",
+  "version": "2.1.0"
+}

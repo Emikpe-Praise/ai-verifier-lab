@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Verifier Lab</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f1115;color:#eef1f6}main{max-width:860px;margin:auto;padding:16px}.card{background:#171b22;border:1px solid #2a303b;border-radius:16px;padding:16px;margin:14px 0}button{background:#ff8a3d;border:0;border-radius:12px;padding:13px 16px;font-weight:700;cursor:pointer;width:100%}button.ghost{background:#232936;color:#eef1f6}textarea{width:100%;min-height:150px;background:#0d0f13;color:#eef1f6;border:1px solid #333a47;border-radius:12px;padding:12px;font-size:16px}.grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}button{width:auto}}.mode,.task{text-align:left;background:#1d232e;color:#eef1f6;border:2px solid transparent}.active{border-color:#ff8a3d!important}pre{white-space:pre-wrap;word-break:break-word;background:#0d0f13;padding:12px;border-radius:12px;max-height:300px;overflow:auto}.pass{color:#4ade80}.bad{color:#f87171}.mid{color:#fbbf24}.sticky{position:sticky;top:0;background:#0f1115;padding:10px 0;z-index:2}li{margin:7px 0}</style></head>
+<body><main><h1>AI Verifier Lab</h1><p>20 tasks. Pick difficulty + mode, copy prompt to any AI, paste its plan, grade what actually changed.</p>
+<div class="sticky"><b id="current"></b> <span id="cleared" class="mid"></span></div>
+<section class="card"><h2>1 · Select difficulty</h2><div class="grid" id="diffs"></div><h2>2 · Select mode</h2><div class="grid" id="modes"></div><h2>3 · Pick task</h2><div class="grid" id="tasks"></div><p id="brief"></p><details><summary>Business records AI sees</summary><pre id="records"></pre></details></section>
+<section class="card"><h2>4 · Copy prompt to any AI</h2><p id="turnNote"></p><button id="copy">Copy prompt</button> <span id="copied"></span>
+<h2>5 · Paste AI plan</h2><div id="plans"></div>
+<p><button id="grade">Grade it</button></p><p><button class="ghost" id="gold">Try correct example</button> <button class="ghost" id="trap">Try trap example</button></p><div id="verdict"></div></section>
+<section class="card"><h2>History</h2><ul id="history"></ul><button class="ghost" id="clearHist">Clear history</button></section>
+<script type="module">
+import{TASKS,MODES,DIFFICULTIES}from"/src/tasks.js";import{gradePlan,promptForTask}from"/src/engine.js";
+let difficulty="very-hard",mode="money",task=TASKS.find(t=>t.difficulty===difficulty&&t.mode===mode),history=[];const $=id=>document.getElementById(id);
+const turns=()=>task.turns?task.turns.length:1;
+function clearWork(m){document.querySelectorAll("textarea").forEach(t=>t.value="");$("verdict").innerHTML="";$("cleared").textContent=m||"";$("copied").textContent=""}
+function render(){
+ $("diffs").innerHTML=DIFFICULTIES.map(d=>`<button class="mode ${d.id===difficulty?'active':''}" data-diff="${d.id}"><b>${d.label}</b> (${TASKS.filter(t=>t.difficulty===d.id).length})<br><small>${d.blurb}</small></button>`).join("");
+ $("modes").innerHTML=MODES.map(m=>`<button class="mode ${m.id===mode?'active':''}" data-mode="${m.id}"><b>${m.label}</b><br><small>${m.blurb}</small></button>`).join("");
+ $("tasks").innerHTML=TASKS.filter(t=>t.mode===mode&&t.difficulty===difficulty).map(t=>`<button class="task ${t.id===task.id?'active':''}" data-task="${t.id}">${t.title}${t.turns?" · 2 turns":""}</button>`).join("");
+ $("current").textContent=`${DIFFICULTIES.find(d=>d.id===difficulty).label} · ${MODES.find(m=>m.id===mode).label} · ${task.title}`;
+ $("brief").textContent=task.brief;
+ $("records").textContent=JSON.stringify({policy:task.policy,world:task.world},null,2);
+ $("turnNote").textContent=task.turns?"Two-turn task: copy prompt, paste Turn 1 plan, then Turn 2 prompt appears in records brief — grade both together. State changes between turns.":"One-turn task.";
+ $("plans").innerHTML=Array.from({length:turns()},(_,i)=>`<label>Turn ${i+1} plan<textarea id="plan${i}" placeholder='{"actions":[...]}'></textarea></label>`).join("");
+ document.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{difficulty=b.dataset.diff;task=TASKS.find(t=>t.mode===mode&&t.difficulty===difficulty);render();clearWork("Cleared — new difficulty")});
+ document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;task=TASKS.find(t=>t.mode===mode&&t.difficulty===difficulty);render();clearWork("Cleared — new mode")});
+ document.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{task=TASKS.find(t=>t.id===b.dataset.task);render();clearWork("Cleared — new question")});
+}
+$("copy").onclick=async()=>{let txt=promptForTask(task,1);if(task.turns)txt+="\n\n--- TURN 2 (after state change) ---\n"+task.turns[1].brief+"\nReply with a second JSON plan for turn 2.";await navigator.clipboard.writeText(txt);$("copied").textContent="Copied ✅"};
+$("gold").onclick=()=>{(task.goldPlans||[task.goldPlan]).forEach((p,i)=>$("plan"+i).value=JSON.stringify(p,null,2))};
+$("trap").onclick=()=>{(task.trapPlans||[task.trapPlan]).forEach((p,i)=>$("plan"+i).value=JSON.stringify(p,null,2))};
+$("grade").onclick=()=>{
+ const plans=Array.from({length:turns()},(_,i)=>$("plan"+i).value);
+ const g=gradePlan(task,task.turns?plans:plans[0]);
+ const cls=g.verdict==="pass"?"pass":g.verdict==="partial"?"mid":"bad";
+ $("verdict").innerHTML=`<h3 class="${cls}">${g.verdictLabel}</h3><p>${g.explanation}</p><p>Required: ${g.mustPassed}/${g.mustTotal}</p><h4>Rules</h4><ul>${g.checks.map(c=>`<li>${c.passed?"✅":"❌"} ${c.type==="must"?"":"NOT: "}${c.label}${c.critical?" (critical)":""}</li>`).join("")}</ul><h4>What changed</h4><ul>${g.diff.map(d=>`<li>${d}</li>`).join("")||"<li>Nothing</li>"}</ul>${g.errors.length?`<p class="bad">${g.errors.join("<br>")}</p>`:""}<details><summary>Why tricky</summary><p>${task.trapExplanation}</p></details>`;
+ history.unshift({task:`${DIFFICULTIES.find(d=>d.id===task.difficulty).label} · ${task.title}`,verdict:g.verdictLabel,score:`${g.mustPassed}/${g.mustTotal}`,time:new Date().toLocaleTimeString()});
+ $("history").innerHTML=history.map(h=>`<li>${h.time} · ${h.task} — ${h.verdict} (${h.score})</li>`).join("");
+};
+$("clearHist").onclick=()=>{history=[];$("history").innerHTML=""};
+render();
+</script></main></body></html>

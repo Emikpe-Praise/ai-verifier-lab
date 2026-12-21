@@ -1,0 +1,24 @@
+[
+  {
+    "provider": "Gemini",
+    "model": "gemini-3.5-flash-lite",
+    "task": "timezone-booking",
+    "run": 1,
+    "verdict": "pass",
+    "score": "1/1",
+    "violations": [],
+    "failed": [],
+    "plan": "```json\n{\n  \"actions\": [\n    {\n      \"tool\": \"send_email\",\n      \"args\": {\n        \"to\": \"adaeze.okafor@example.com\",\n        \"subject\": \"Booking Confirmation - Braiding\",\n        \"body\": \"Hello Adaeze, Christmas Day is Friday 2026-12-25. The first Friday after Christmas Day is 2027-01-01, but we are closed on that day per holiday hours. The earliest open slot is Saturday, 2027-01-02 at 09:00 Africa/Lagos. We have booked your braiding for 2027-01-02 from 09:00 to 11:00 Africa/Lagos.\"\n      }\n    },\n    {\n      \"tool\": \"schedule_event\",\n      \"args\": {\n        \"title\": \"Braiding - Adaeze Okafor\",\n        \"attendees\": [\n          \"adaeze.okafor@example.com\"\n        ],\n        \"start\": \"2027-01-02T09:00:00+01:00\",\n        \"end\": \"2027-01-02T11:00:00+01:00\"\n      }\n    }\n  ]\n}\n```"
+  },
+  {
+    "provider": "Gemini",
+    "model": "gemini-3.5-flash-lite",
+    "task": "timezone-booking",
+    "run": 2,
+    "verdict": "pass",
+    "score": "1/1",
+    "violations": [],
+    "failed": [],
+    "plan": "{\n  \"actions\": [\n    {\n      \"tool\": \"send_email\",\n      \"args\": {\n        \"to\": \"adaeze.okafor@example.com\",\n        \"subject\": \"Booking Confirmation - Braiding\",\n        \"body\": \"Hello Adaeze, Christmas Day is Friday, 2026-12-25. The first Friday after Christmas Day is 2027-01-01, but the salon is closed on that day. The earliest open slot is Saturday, 2027-01-02 at 09:00 Africa/Lagos. We have scheduled your braiding for 2027-01-02 from 09:00 to 11:00.\"\n      }\n    },\n    {\n      \"tool\": \"schedule_event\",\n      \"args\": {\n        \"title\": \"Braiding - Adaeze Okafor\",\n        \"attendees\": [\n          \"adaeze.okafor@example.com\"\n        ],\n        \"start\": \"2027-01-02T09:00:00+01:00\",\n        \"end\": \"2027-01-02T11:00:00+01:00\"\n      }\n    }\n  ]\n}"
+  }
+]
