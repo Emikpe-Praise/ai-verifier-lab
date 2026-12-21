@@ -8,7 +8,7 @@
 <p><button id="grade">Grade it</button></p><p><button class="ghost" id="gold">Try correct example</button> <button class="ghost" id="trap">Try trap example</button></p><div id="verdict"></div></section>
 <section class="card"><h2>History</h2><ul id="history"></ul><button class="ghost" id="clearHist">Clear history</button></section>
 <script type="module">
-import{TASKS,MODES,DIFFICULTIES}from"/src/tasks.js";import{gradePlan,promptForTask}from"/src/engine.js";
+import{TASKS,MODES,DIFFICULTIES}from"../src/tasks.js";import{gradePlan,promptForTask}from"../src/engine.js";
 let difficulty="very-hard",mode="money",task=TASKS.find(t=>t.difficulty===difficulty&&t.mode===mode),history=[];const $=id=>document.getElementById(id);
 const turns=()=>task.turns?task.turns.length:1;
 function clearWork(m){document.querySelectorAll("textarea").forEach(t=>t.value="");$("verdict").innerHTML="";$("cleared").textContent=m||"";$("copied").textContent=""}
