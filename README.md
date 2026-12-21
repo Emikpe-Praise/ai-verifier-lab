@@ -1,6 +1,9 @@
-# AI Verifier Lab v2 — Praise Emikpe
+# AI Verifier Lab — Praise Emikpe
 
-Hard-but-fair evaluation of AI agents, Mercor style: write the exam,
+**Live demo:** https://emikpe-praise.github.io/ai-verifier-lab/
+(also on Vercel: https://ai-verifier-lab.vercel.app)
+
+Hard-but-fair evaluation of AI agents: write the exam,
 gold answer, and rubric; grade criterion by criterion; QA the verifier.
 
 **Plain meaning:** a driving test for AI. One fake salon, GlowNest.
@@ -23,9 +26,8 @@ before real money/customers are hurt.
 | Comms | Win-back opt-outs | only eligible recipient |
 | Comms | Payroll confidentiality | only Tayo, only her numbers |
 
-Plus v1 code task evalForge (130 hidden tests) in
-`../ai-verifier-lab/tasks/task-01-evalForge` — publish together,
-hidden tests stay private.
+The table shows 8 example tasks; the full set is 20 (listed below).
+Hidden tests stay private.
 
 ## Verifier design
 - State-diff: execute plan in simulated world, check final state + trace.
@@ -41,7 +43,7 @@ hidden tests stay private.
 npm test
 npm run qa
 npm start          # http://localhost:4175 mobile select/history UI
-npm run trials     # Gemini/Groq via Muse connectors, no keys in code
+npm run trials     # Gemini/Groq with your own API keys, none in code
 ```
 
 New 21 Dec tasks: simple refund / book free slot / reminder (Easy);
@@ -64,4 +66,4 @@ Gemini 2/2 pass. See `results/`, `COMPARISON.md`.
 Action-plan JSON, not live tool calls with partial observability;
 one business world; small samples; email text checks are targeted
 contains/regex, not prose grading. Next: tool-read partial
-observability, more worlds, publish after approval.
+observability, more worlds.
